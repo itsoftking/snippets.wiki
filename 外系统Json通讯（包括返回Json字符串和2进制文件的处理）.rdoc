@@ -1,0 +1,36 @@
+request时的URL为：http://localhost:8080/tansform.jsp?http://targeturl.com&key=value&key1=value1
+
+
+String targetUrl = request.getQueryString();
+Map<String,String[]> parms = request.getParameterMap();
+Map<String,Object> map = new HashMap<String,Object>();
+Gson jsonObject = new Gson();
+String transJson=null;
+HttpClient client = new HttpClient();
+PostMethod method = new PostMethod(targetUrl);
+fileName=request.getParameter("fileName");
+
+request.setCharacterEncoding("UTF-8");
+for(Map.Entry<String,STring[]>e:params.entrySet()){
+if(!e.getKey().startsWith(targetUrl)){
+    map.put((String)e.getkey(),e.getValue()[0]);
+}
+}
+transJson =json.Object.toJson(map);
+
+RequestEntity entity = new StringRequestEntity(tansJson,"application/json","UTF-8");
+method.setRequestHeader("Content-type","application/json;charset=UTF-8");
+method.setRequestEntity(entity );
+client.executeMethod(method);
+
+byte[] responseBody = method.getResponseBody();
+Header contentType=method.getResponseHeader("Content-type");
+response.setContentType(contentTypte.getValue());
+if(contentTypte.getValue().contains("text")|contentTypte.getValue().contains("json")){
+     String responseStr = new String(method.getResponseBodyAsString().getBytes("utf-8");
+     out.write(responseStr );
+}else{
+    response.setHeader("Content-Disposition","attachment;filename="+URLEncoder.encode(fileName,"utf-8"));
+    response.getOutputSteam().write(responseBody);
+     response.getOutputSteam().flush();
+}
