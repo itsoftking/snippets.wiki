@@ -1,8 +1,21 @@
-一 , 找到之前调试的存储过程 名称，使用一下语句找到 sid
-    select va.sid,va.OBJECT from v$access va where object like 'SP_%'   
-   
-二 、拿到sid之后，去 v$session视图 去查询 sid,serial#
-    SELECT SID,SERIAL#,PADDR FROM V$SESSION WHERE SID= 140
+解决方法如下: 
 
-三、拿到 sid,serial# 之后就简单了，直接杀死 session，存储过程就可以重新编译了
-   alter system kill session '140,10555'
+1：查V$DB_OBJECT_CACHE 
+
+SELECT * FROM V$DB_OBJECT_CACHE WHERE name='CUX_OE_ORDER_RPT_PKG' AND LOCKS!='0'; 
+
+注意：CUX_OE_ORDER_RPT_PKG 为存储过程的名称。 
+
+发现 locks＝2 
+
+2：按对象查出sid的值 
+
+select /*+ rule*/  SID from V$ACCESS WHERE object='CUX_OE_ORDER_RPT_PKG'; 
+
+注意：CUX_OE_ORDER_RPT_PKG 为存储过程的名称。 
+
+3：查sid,serial# 
+
+SELECT SID,SERIAL#,PADDR FROM V$SESSION WHERE SID='刚才查到的SID'; 
+
+4：alter system kill session 'sid值,serial#值' immediate;
